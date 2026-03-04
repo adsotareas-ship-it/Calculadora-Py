@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Científica</title>
+    <style>
+        /* Mismos estilos que antes... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculadora {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .pantalla {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .pantalla .operacion {
+            color: #a0a0a0;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .pantalla .resultado {
+            color: #fff;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 18px 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-numero {
+            background: #ffffff;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .btn-operacion {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-funcion {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .btn-igual {
+            background: #45b7d1;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .btn-borrar {
+            background: #feca57;
+            color: white;
+        }
+
+        .btn-limpiar {
+            background: #ff9ff3;
+            color: white;
+        }
+
+        .btn-constante {
+            background: #54a0ff;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="calculadora">
+        <div class="pantalla">
+            <div class="operacion" id="operacion"></div>
+            <div class="resultado" id="resultado">0</div>
+        </div>
+        
+        <div class="botones">
+            <!-- Fila 1 -->
+            <button class="btn btn-funcion" onclick="agregarFuncion('sin(')">sin</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('cos(')">cos</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('tan(')">tan</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('sqrt(')">√</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('**')">x^y</button>
+            
+            <!-- Fila 2 -->
+            <button class="btn btn-funcion" onclick="agregarFuncion('log(')">log</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('ln(')">ln</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('exp(')">e^x</button>
+            <button class="btn btn-funcion" onclick="agregarFuncion('factorial(')">n!</button>
+            <button class="btn btn-borrar" onclick="borrar()">⌫</button>
+            
+            <!-- Fila 3 -->
+            <button class="btn btn-numero" onclick="agregarNumero('7')">7</button>
+            <button class="btn btn-numero" onclick="agregarNumero('8')">8</button>
+            <button class="btn btn-numero" onclick="agregarNumero('9')">9</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion('/')">÷</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion('(')">(</button>
+            
+            <!-- Fila 4 -->
+            <button class="btn btn-numero" onclick="agregarNumero('4')">4</button>
+            <button class="btn btn-numero" onclick="agregarNumero('5')">5</button>
+            <button class="btn btn-numero" onclick="agregarNumero('6')">6</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion('*')">×</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion(')')">)</button>
+            
+            <!-- Fila 5 -->
+            <button class="btn btn-numero" onclick="agregarNumero('1')">1</button>
+            <button class="btn btn-numero" onclick="agregarNumero('2')">2</button>
+            <button class="btn btn-numero" onclick="agregarNumero('3')">3</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion('-')">−</button>
+            <button class="btn btn-constante" onclick="agregarConstante('pi')">π</button>
+            
+            <!-- Fila 6 -->
+            <button class="btn btn-numero" onclick="agregarNumero('0')">0</button>
+            <button class="btn btn-numero" onclick="agregarNumero('.')">.</button>
+            <button class="btn btn-igual" onclick="calcular()" style="grid-column: span 2;">=</button>
+            <button class="btn btn-operacion" onclick="agregarOperacion('+')">+</button>
+            <button class="btn btn-constante" onclick="agregarConstante('e')">e</button>
+            
+            <!-- Fila 7 -->
+            <button class="btn btn-limpiar" onclick="limpiarTodo()" style="grid-column: span 5;">C</button>
+        </div>
+    </div>
+
+    <script>
+        let operacionActual = '';
+        let resultadoActual = '0';
+        
+        function mostrarLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+        
+        function ocultarLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+        
+        function actualizarPantalla() {
+            document.getElementById('operacion').textContent = operacionActual || ' ';
+            document.getElementById('resultado').textContent = resultadoActual;
+        }
+        
+        function agregarNumero(numero) {
+            if (resultadoActual === '0' && numero !== '.') {
+                resultadoActual = numero;
+            } else {
+                if (numero === '.' && resultadoActual.includes('.')) {
+                    return;
+                }
+                resultadoActual += numero;
+            }
+            operacionActual += numero;
+            actualizarPantalla();
+        }
+        
+        function agregarOperacion(operacion) {
+            if (resultadoActual === '0' && operacion !== '(') {
+                return;
+            }
+            
+            operacionActual += operacion;
+            resultadoActual = '0';
+            actualizarPantalla();
+        }
+        
+        function agregarFuncion(funcion) {
+            // CORRECCIÓN: Manejar correctamente cada función
+            if (funcion === '**') {
+                operacionActual += '**';  // Potencia
+            } else if (funcion === 'factorial(') {
+                operacionActual += 'factorial(';  // Factorial
+            } else if (funcion === 'sqrt(') {
+                operacionActual += 'sqrt(';  // Raíz cuadrada
+            } else if (funcion === 'exp(') {
+                operacionActual += 'exp(';  // Exponencial
+            } else {
+                operacionActual += funcion;  // sin(, cos(, tan(, log(, ln(
+            }
+            resultadoActual = '0';
+            actualizarPantalla();
+        }
+        
+        function agregarConstante(constante) {
+            if (constante === 'pi') {
+                operacionActual += 'pi';
+            } else if (constante === 'e') {
+                operacionActual += 'e';
+            }
+            resultadoActual = '0';
+            actualizarPantalla();
+        }
+        
+        function borrar() {
+            if (operacionActual.length > 0) {
+                operacionActual = operacionActual.slice(0, -1);
+            }
+            if (resultadoActual.length > 1) {
+                resultadoActual = resultadoActual.slice(0, -1);
+            } else {
+                resultadoActual = '0';
+            }
+            actualizarPantalla();
+        }
+        
+        function limpiarTodo() {
+            operacionActual = '';
+            resultadoActual = '0';
+            actualizarPantalla();
+        }
+        
+        async function calcular() {
+            if (!operacionActual) return;
+            
+            mostrarLoading();
+            
+            try {
+                // Preparar la expresión para enviar al servidor
+                let expresionParaEnviar = operacionActual;
+                
+                const response = await fetch('/calcular', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        expresion: expresionParaEnviar
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.exito) {
+                    resultadoActual = data.resultado.toString();
+                    operacionActual = resultadoActual;
+                } else {
+                    resultadoActual = 'Error';
+                    console.error('Error:', data.error);
+                    setTimeout(() => {
+                        limpiarTodo();
+                    }, 1500);
+                }
+            } catch (error) {
+                resultadoActual = 'Error de conexión';
+                console.error('Error:', error);
+            } finally {
+                ocultarLoading();
+                actualizarPantalla();
+            }
+        }
+        
+        // Ejemplos de uso correcto:
+        // sin(pi/2) = 1
+        // cos(0) = 1
+        // tan(pi/4) = 1
+        // sqrt(16) = 4
+        // 2**3 = 8 (potencia)
+        // log(100) = 2 (log base 10)
+        // ln(e) = 1 (log natural)
+        // exp(1) = 2.71828 (e^1)
+        // factorial(5) = 120
+        
+        // Soporte para teclado
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                agregarNumero(key);
+            } else if (key === '.') {
+                agregarNumero('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                agregarOperacion(key);
+            } else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calcular();
+            } else if (key === 'Escape') {
+                limpiarTodo();
+            } else if (key === 'Backspace') {
+                borrar();
+            } else if (key === '(' || key === ')') {
+                agregarOperacion(key);
+            }
+        });
+        
+        // Inicializar pantalla
+        actualizarPantalla();
+    </script>
+</body>
+</html>
